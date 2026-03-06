@@ -396,6 +396,7 @@ export default function Home() {
   const [sectionType, setSectionType] = useState("리스트 목록");
   const [adType, setAdType] = useState("CPA");
   const [userAction, setUserAction] = useState("");
+  const [brandName, setBrandName] = useState("");
   const [rewardMin, setRewardMin] = useState("");
   const [rewardMax, setRewardMax] = useState("");
   const [rewardUnit, setRewardUnit] = useState("P");
@@ -434,7 +435,7 @@ export default function Home() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sectionType, adType, userAction, rewardMin, rewardMax, rewardUnit }),
+        body: JSON.stringify({ sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit }),
       });
 
       const data = await res.json();
@@ -497,6 +498,18 @@ export default function Home() {
           <div className="flex-1">
             <p className="text-[#999] text-sm mb-3">선택 정보</p>
             <div className="bg-white rounded-2xl p-6 flex flex-col gap-5">
+
+              {/* 0. 브랜드명 */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">브랜드명</label>
+                <input
+                  type="text"
+                  value={brandName}
+                  onChange={(e) => setBrandName(e.target.value)}
+                  placeholder="예: 배달의민족, 토스, 올리브영"
+                  className="w-full px-3 py-2.5 bg-[#f9fafb] border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#f55b4f] focus:border-transparent"
+                />
+              </div>
 
               {/* 1. 광고 과금 타입 */}
               <div>

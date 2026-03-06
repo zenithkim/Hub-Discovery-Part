@@ -7,7 +7,7 @@ const client = new Anthropic({
 
 export async function POST(request: NextRequest) {
   try {
-    const { sectionType, adType, userAction, rewardMin, rewardMax, rewardUnit } = await request.json();
+    const { sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit } = await request.json();
     const unit = rewardUnit?.trim() || "P";
 
     if (!userAction?.trim()) {
@@ -71,6 +71,7 @@ BenefitHub는 유저에게 광고 참여를 통해 리워드와 혜택을 제공
 - 미니카드 그리드: 격자 배열 작은 카드. 초압축 — 짧고 강렬하게, 핵심 단어 1~2개
 - 미니카드 캐러셀: 좌우 스와이프 미니 카드. 연속 참여 유도 — 다음 카드도 보고 싶게
 - 쇼핑 캐러셀: 쇼핑 특화 스와이프. 상품·혜택 강조 — 구매 욕구를 자극하는 직접적 표현
+브랜드명: ${brandName?.trim() || "미입력"}
 광고 과금 타입: ${adType}
 유저 목표/행동: ${userAction}
 보상 규모: ${rewardMin ? `최소 ${rewardMin}${unit}` : "미입력"} ~ ${rewardMax ? `최대 ${rewardMax}${unit}` : "미입력"}
@@ -93,6 +94,10 @@ BenefitHub는 유저에게 광고 참여를 통해 리워드와 혜택을 제공
 - CPS(판매): 구매 전환 유도. 상품 혜택·할인을 직접적으로 강조. 구매 욕구 자극.
 - CPTicktok(틱톡): 틱톡 영상 참여 유도. 짧고 임팩트 있는 표현. 틱톡 특유의 경쾌한 톤.
 - CPNstore(네이버스토어): 네이버 스토어 구매·방문 유도. 상품 혜택과 포인트 적립 강조.
+
+브랜드명 활용:
+- 브랜드명이 있으면 카피에 자연스럽게 포함한다 (예: "배달의민족 앱 설치하면", "토스에서 송금하면")
+- 브랜드명이 없으면 "앱", "서비스" 등 일반 표현으로 대체한다
 
 보상 규모 활용:
 - 수치가 있으면 카피에 구체적으로 포함 (예: "최대 ${rewardMax}${unit}", "${rewardMin}~${rewardMax}${unit}")
