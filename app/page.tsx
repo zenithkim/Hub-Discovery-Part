@@ -19,10 +19,23 @@ const SECTION_TYPES = [
 ];
 
 const AD_TYPES = [
-  { value: "CPA", label: "CPA", desc: "Cost Per Action" },
-  { value: "CPC", label: "CPC", desc: "Cost Per Click" },
-  { value: "CPQ", label: "CPQ", desc: "Cost Per Query" },
-  { value: "CPE", label: "CPE", desc: "Cost Per Engagement" },
+  { value: "CPC",      label: "CPC",      desc: "Cost Per Click" },
+  { value: "CPM",      label: "CPM",      desc: "Cost Per Mille" },
+  { value: "CPI",      label: "CPI",      desc: "Cost Per Install" },
+  { value: "CPE",      label: "CPE",      desc: "Cost Per Engagement" },
+  { value: "CPA",      label: "CPA",      desc: "Cost Per Action" },
+  { value: "CPCQuiz",  label: "CPCQuiz",  desc: "Cost Per Click - Quiz" },
+  { value: "CPL",      label: "CPL",      desc: "Cost Per Lead" },
+  { value: "CPV",      label: "CPV",      desc: "Cost Per View" },
+  { value: "CPINSTA",  label: "CPINSTA",  desc: "Cost Per Instagram" },
+  { value: "CPQ",      label: "CPQ",      desc: "Cost Per Query" },
+  { value: "CPQLite",  label: "CPQLite",  desc: "Cost Per Query Lite" },
+  { value: "CPK",      label: "CPK",      desc: "Cost Per Kakao" },
+  { value: "CPYoutube",label: "CPYoutube",desc: "Cost Per YouTube" },
+  { value: "CPYLike",  label: "CPYLike",  desc: "Cost Per YouTube Like" },
+  { value: "CPS",      label: "CPS",      desc: "Cost Per Sale" },
+  { value: "CPTicktok",label: "CPTikTok", desc: "Cost Per TikTok" },
+  { value: "CPNstore", label: "CPNstore", desc: "Cost Per Naver Store" },
 ];
 
 const PH = [
