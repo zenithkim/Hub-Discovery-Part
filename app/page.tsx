@@ -38,6 +38,16 @@ const AD_TYPES = [
   { value: "CPNstore", label: "CPNstore", desc: "Cost Per Naver Store" },
 ];
 
+const CTR_STRATEGIES = [
+  { value: "즉시 보상",   emoji: "🎁", desc: "바로 적립·즉시 지급 강조" },
+  { value: "호기심 자극", emoji: "✨", desc: "궁금증으로 클릭 유도" },
+  { value: "긴급성",      emoji: "🔥", desc: "지금 바로 행동 유도" },
+  { value: "희소성",      emoji: "💎", desc: "한정·선착순 인식" },
+  { value: "사회적 증명", emoji: "👥", desc: "다수의 행동 따르기" },
+  { value: "FOMO",        emoji: "⏰", desc: "기회 손실 공포" },
+  { value: "손실 회피",   emoji: "🛡️", desc: "안 하면 손해라는 심리" },
+];
+
 const PH = [
   { title: "게임 미션 참여", description: "매일 새로운 미션 도전" },
   { title: "쇼핑 혜택 받기", description: "첫 구매 포인트 적립" },
@@ -391,6 +401,13 @@ export default function Home() {
   const [rewardMax, setRewardMax] = useState("");
   const [rewardUnit, setRewardUnit] = useState("P");
   const [urlInput, setUrlInput] = useState("");
+  const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
+
+  const toggleStrategy = (value: string) => {
+    setSelectedStrategies((prev) =>
+      prev.includes(value) ? prev.filter((s) => s !== value) : [...prev, value]
+    );
+  };
   const [copies, setCopies] = useState<CopyVariant[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -426,7 +443,7 @@ export default function Home() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit, url: urlInput }),
+        body: JSON.stringify({ sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit, url: urlInput, selectedStrategies }),
       });
 
       const data = await res.json();
@@ -557,7 +574,41 @@ export default function Home() {
                 />
               </div>
 
-              {/* 3. 보상 규모 */}
+              {/* 3. 카피 전략 */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  카피 전략
+                  <span className="ml-1.5 text-xs font-normal text-gray-400">복수 선택 가능 — 선택 시 CTR 트리거 자동 적용</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {CTR_STRATEGIES.map((s) => {
+                    const active = selectedStrategies.includes(s.value);
+                    return (
+                      <button
+                        key={s.value}
+                        type="button"
+                        onClick={() => toggleStrategy(s.value)}
+                        title={s.desc}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                          active
+                            ? "bg-[#f55b4f] text-white border-[#f55b4f] shadow-sm"
+                            : "bg-white text-gray-600 border-gray-200 hover:border-[#f55b4f]/50 hover:text-[#f55b4f]"
+                        }`}
+                      >
+                        <span>{s.emoji}</span>
+                        <span>{s.value}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedStrategies.length > 0 && (
+                  <p className="mt-2 text-[11px] text-[#f55b4f] flex items-center gap-1">
+                    <span>✓</span> {selectedStrategies.join(", ")} 전략이 카피에 반영돼요
+                  </p>
+                )}
+              </div>
+
+              {/* 4. 보상 규모 */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">보상 규모</label>
                 <div className="flex items-center gap-3">

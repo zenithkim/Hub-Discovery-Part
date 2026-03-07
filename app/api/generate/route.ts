@@ -28,13 +28,29 @@ async function fetchUrlContext(url: string): Promise<string> {
 
 export async function POST(request: NextRequest) {
   try {
-    const { sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit, url } = await request.json();
+    const { sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit, url, selectedStrategies } = await request.json();
 
     // URL이 있으면 크롤링해서 맥락 추출 (url-context-summarizer)
     let urlContext = "";
     if (url?.trim()) {
       urlContext = await fetchUrlContext(url.trim());
     }
+
+    // ctr-hook-writer: 선택된 전략에 따라 Step 4 프롬프트 동적 조립
+    const hasStrategies = Array.isArray(selectedStrategies) && selectedStrategies.length > 0;
+    const step4Instruction = hasStrategies
+      ? `**Step 4 — CTR 심리 트리거 최적화 (ctr-hook-writer)**
+사용자가 선택한 카피 전략: ${selectedStrategies.join(", ")}
+위 선택된 전략을 카피 3가지에 각각 다르게 분산 적용해 CTR을 높인다.
+- 전략이 1개면 3개 버전 모두에 동일 트리거를 적용한다
+- 전략이 2개 이상이면 버전마다 다른 트리거를 우선 배분한다
+- 버즈빌 원칙 5번 준수: 불안감·압박감·과도한 긴박감 표현은 금지
+- 트리거 적용 후에도 UX 원칙 8가지와 글자 수 제한(타이틀 10자·디스크립션 20자)을 유지한다`
+      : `**Step 4 — CTR 심리 트리거 최적화 (ctr-hook-writer)**
+각 카피에 아래 허용 트리거 중 가장 적합한 것 1개를 적용해 CTR을 높인다.
+- 허용 트리거: G. 즉시 보상("바로 적립", "즉시 지급") / F. 호기심("맞히면", "확인해봐요" — CPE·퀴즈 과금 타입에만 허용)
+- 사용 금지: FOMO·긴박감 조성·손실 회피·압박 표현 (버즈빌 원칙 5번 위반)
+- 트리거 적용 후에도 UX 원칙 8가지와 글자 수 제한(타이틀 10자·디스크립션 20자)을 반드시 유지한다`;
     const unit = rewardUnit?.trim() || "P";
 
     if (!userAction?.trim()) {
@@ -159,11 +175,7 @@ BenefitHub는 유저에게 광고 참여를 통해 리워드와 혜택을 제공
 - 8가지 모두 Pass가 될 때까지 Step 2~3을 반복한다
 - 최종 Pass된 카피만 다음 단계로 넘긴다
 
-**Step 4 — CTR 심리 트리거 최적화 (ctr-hook-writer)**
-각 카피에 아래 허용 트리거 중 가장 적합한 것 1개를 적용해 CTR을 높인다.
-- 허용 트리거: G. 즉시 보상("바로 적립", "즉시 지급") / F. 호기심("맞히면", "확인해봐요" — CPE·퀴즈 과금 타입에만 허용)
-- 사용 금지: FOMO·긴박감 조성·손실 회피·압박 표현 (버즈빌 원칙 5번 위반)
-- 트리거 적용 후에도 UX 원칙 8가지와 글자 수 제한(타이틀 10자·디스크립션 20자)을 반드시 유지한다
+${step4Instruction}
 
 **Step 5 — Title-Description 중복 제거 (title-description-overlap-checker)**
 타이틀과 디스크립션이 동일한 어휘·맥락을 반복하는지 검사하고 제거한다.
