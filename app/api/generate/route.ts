@@ -5,9 +5,36 @@ const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
+// url-context-summarizer: URL 크롤링 → HTML 태그 제거 → 텍스트 추출
+async function fetchUrlContext(url: string): Promise<string> {
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; BenefitHub-Writer/1.0)" },
+      signal: AbortSignal.timeout(8000),
+    });
+    const html = await res.text();
+    const text = html
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 3000);
+    return text;
+  } catch {
+    return "";
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const { sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit } = await request.json();
+    const { sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit, url } = await request.json();
+
+    // URL이 있으면 크롤링해서 맥락 추출 (url-context-summarizer)
+    let urlContext = "";
+    if (url?.trim()) {
+      urlContext = await fetchUrlContext(url.trim());
+    }
     const unit = rewardUnit?.trim() || "P";
 
     if (!userAction?.trim()) {
@@ -60,7 +87,7 @@ BenefitHub는 유저에게 광고 참여를 통해 리워드와 혜택을 제공
       messages: [
         {
           role: "user",
-          content: `다음 정보로 BenefitHub 섹션 모듈용 UX 카피 3가지 버전을 작성해주세요.
+          content: `${urlContext ? `## 광고주 URL 맥락 (url-context-summarizer)\n아래 페이지 내용을 참고해 제품·브랜드·타겟·톤앤매너 맥락을 파악하고 카피에 반영해줘:\n\n${urlContext}\n\n---\n\n` : ""}다음 정보로 BenefitHub 섹션 모듈용 UX 카피 3가지 버전을 작성해주세요.
 
 섹션(UI) 타입: ${sectionType}
 섹션 타입별 카피 방향:

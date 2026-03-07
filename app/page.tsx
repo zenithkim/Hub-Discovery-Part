@@ -390,6 +390,7 @@ export default function Home() {
   const [rewardMin, setRewardMin] = useState("");
   const [rewardMax, setRewardMax] = useState("");
   const [rewardUnit, setRewardUnit] = useState("P");
+  const [urlInput, setUrlInput] = useState("");
   const [copies, setCopies] = useState<CopyVariant[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -425,7 +426,7 @@ export default function Home() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit }),
+        body: JSON.stringify({ sectionType, adType, brandName, userAction, rewardMin, rewardMax, rewardUnit, url: urlInput }),
       });
 
       const data = await res.json();
@@ -501,7 +502,39 @@ export default function Home() {
                 />
               </div>
 
-              {/* 1. 광고 과금 타입 */}
+              {/* 1. 광고주 URL (선택) */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  광고주 URL
+                  <span className="ml-1.5 text-xs font-normal text-gray-400">선택 — 입력 시 페이지 맥락을 카피에 반영해요</span>
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm select-none">🔗</span>
+                  <input
+                    type="url"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    placeholder="https://example.com"
+                    className="w-full pl-8 pr-3 py-2.5 bg-[#f9fafb] border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#f55b4f] focus:border-transparent"
+                  />
+                  {urlInput && (
+                    <button
+                      type="button"
+                      onClick={() => setUrlInput("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 text-xs transition-colors"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+                {urlInput && (
+                  <p className="mt-1.5 text-[11px] text-[#f55b4f] flex items-center gap-1">
+                    <span>✓</span> 카피 생성 시 URL 맥락이 자동 반영돼요
+                  </p>
+                )}
+              </div>
+
+              {/* 2. 광고 과금 타입 */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">광고 과금 타입</label>
                 <select
