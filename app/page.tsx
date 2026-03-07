@@ -123,12 +123,7 @@ function EditableTitle({
       placeholder="광고 타이틀 입력"
       className={`${className} bg-transparent outline-none border-b border-transparent hover:border-[#f55b4f]/40 focus:border-[#f55b4f]/70 transition-colors cursor-text min-w-0 w-full placeholder-gray-300`}
       onChange={(e) => {
-        const val = e.target.value;
-        if (val.length > 20) {
-          onExceed("타이틀은 최대 20자까지 입력할 수 있어요");
-          return;
-        }
-        onChange(val);
+        onChange(e.target.value.slice(0, 10));
       }}
     />
   );
@@ -152,12 +147,7 @@ function EditableDesc({
       placeholder="광고 설명 입력"
       className={`${className} bg-transparent outline-none border-b border-transparent hover:border-[#f55b4f]/40 focus:border-[#f55b4f]/70 transition-colors cursor-text min-w-0 w-full placeholder-gray-300`}
       onChange={(e) => {
-        const val = e.target.value;
-        if (val.length > 40) {
-          onExceed("디스크립션은 최대 40자까지 입력할 수 있어요");
-          return;
-        }
-        onChange(val);
+        onChange(e.target.value.slice(0, 20));
       }}
     />
   );
@@ -675,15 +665,15 @@ export default function Home() {
                     <div>
                       <p className="text-[10px] text-gray-400 mb-0.5 font-medium">TITLE</p>
                       <p className="font-semibold text-gray-900 text-sm">{copy.title}</p>
-                      <p className={`text-[11px] mt-0.5 ${copy.title.length > 20 ? "text-red-400" : "text-gray-400"}`}>
-                        {copy.title.length}자{copy.title.length > 20 && " (초과)"}
+                      <p className={`text-[11px] mt-0.5 ${copy.title.length > 10 ? "text-red-400" : "text-gray-400"}`}>
+                        {copy.title.length}자{copy.title.length > 10 && " (초과)"}
                       </p>
                     </div>
                     <div>
                       <p className="text-[10px] text-gray-400 mb-0.5 font-medium">DESCRIPTION</p>
                       <p className="text-sm text-gray-600 leading-relaxed">{copy.description}</p>
-                      <p className={`text-[11px] mt-0.5 ${copy.description.length > 40 ? "text-red-400" : "text-gray-400"}`}>
-                        {copy.description.length}자{copy.description.length > 40 && " (초과)"}
+                      <p className={`text-[11px] mt-0.5 ${copy.description.length > 20 ? "text-red-400" : "text-gray-400"}`}>
+                        {copy.description.length}자{copy.description.length > 20 && " (초과)"}
                       </p>
                     </div>
                     <div className="mt-auto pt-3 border-t border-gray-200 flex gap-2">
