@@ -472,12 +472,7 @@ export default function Home() {
       {/* 헤더 */}
       <header className="bg-white border-b border-gray-100 px-6 py-3 sticky top-0 z-10">
         <div className="max-w-[935px] mx-auto flex items-center gap-3">
-          <img
-            src="/buzzvil-logo.png"
-            alt="Buzzvil"
-            className="w-[38px] h-[38px] rounded-[7px] flex-shrink-0"
-          />
-          <span className="text-base font-semibold text-gray-900">BenefitHub 라이팅 머신</span>
+          <span className="text-base font-semibold text-gray-900">광고 카피 라이팅 머신</span>
         </div>
       </header>
 
