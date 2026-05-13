@@ -20,3 +20,4 @@
 *.pem
 npm-debug.log*
 .vercel
+app/prototype/figma-refs/

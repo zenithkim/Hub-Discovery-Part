@@ -3,5 +3,139 @@
 @tailwind utilities;
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ─── BenefitHub Figma 디자인 시스템 토큰 ─── */
+/* 폰트: Pretendard Variable (Figma 기준) */
+/* 컬러: Figma feed_ui 프레임에서 직접 추출 */
+/* text-base: #18181B (zinc-900), text-subtitle: #52525B (zinc-600), text-supportive: #A1A1AA (zinc-400) */
+/* 페이지 배경: #F3F4F6, 카드 배경: #FFFFFF, 보더: #E5E7EB */
+/* label_point: r=9999 pill, 배경=primary, 텍스트=#FFFFFF */
+/* filter chip: active=#18181B, inactive bg=#F3F4F6, inactive text=#18181B */
+
+.hub-theme-light {
+  /* primary (퍼블리셔 커스텀 가능) */
+  --hub-primary: #3B82F6;
+  --hub-primary-content: #ffffff;
+  --hub-primary-text: #2563EB;
+
+  /* 배경 */
+  --hub-base: #F3F4F6;
+  --hub-base-content: #18181B;
+  --hub-card-bg: #ffffff;
+  --hub-card-bg-secondary: #F3F4F6;
+
+  /* 보더 */
+  --hub-border: #E5E7EB;
+
+  /* 텍스트 계층 (Figma 추출 값) */
+  --hub-text-primary: #18181B;
+  --hub-text-secondary: #52525B;
+  --hub-text-tertiary: #A1A1AA;
+  --hub-text-disabled: #D4D4D8;
+
+  /* 시스템 */
+  --hub-status-bar: #000000;
+  --hub-nav-bg: #ffffff;
+  --hub-nav-border: #F3F4F6;
+
+  /* 섹션 */
+  --hub-section-title: #18181B;
+
+  /* 뱃지 */
+  --hub-badge-bg: #8B5CF6;
+  --hub-badge-text: #ffffff;
+
+  /* 포인트 라벨 (Figma: label_point pill) */
+  --hub-point: #3B82F6;
+  --hub-point-bg: #3B82F6;
+  --hub-point-content: #ffffff;
+  --hub-point-text: #2563EB;
+
+  /* 이미지 플레이스홀더 */
+  --hub-img-bg: #F3F4F6;
+
+  /* 필터 칩 (Figma: filter chip) */
+  --hub-filter-active: #18181B;
+  --hub-filter-active-text: #ffffff;
+  --hub-filter-inactive: #F3F4F6;
+  --hub-filter-inactive-text: #18181B;
+  --hub-filter-inactive-border: transparent;
+
+  /* 알림 뱃지 */
+  --hub-notification: #EF4444;
+}
+
+.hub-theme-dark {
+  --hub-primary: #60A5FA;
+  --hub-primary-content: #ffffff;
+  --hub-primary-text: #93C5FD;
+
+  --hub-base: #111111;
+  --hub-base-content: #E5E7EB;
+  --hub-card-bg: #1F2937;
+  --hub-card-bg-secondary: #283040;
+  --hub-border: #374151;
+
+  --hub-text-primary: #F3F4F6;
+  --hub-text-secondary: #D1D5DB;
+  --hub-text-tertiary: #9CA3AF;
+  --hub-text-disabled: #6B7280;
+
+  --hub-status-bar: #f0f0f0;
+  --hub-nav-bg: #1F2937;
+  --hub-nav-border: #374151;
+  --hub-section-title: #F3F4F6;
+
+  --hub-badge-bg: #7C3AED;
+  --hub-badge-text: #ffffff;
+
+  --hub-point: #60A5FA;
+  --hub-point-bg: #60A5FA;
+  --hub-point-content: #ffffff;
+  --hub-point-text: #93C5FD;
+
+  --hub-img-bg: #374151;
+
+  --hub-filter-active: #E5E7EB;
+  --hub-filter-active-text: #18181B;
+  --hub-filter-inactive: #374151;
+  --hub-filter-inactive-text: #D1D5DB;
+  --hub-filter-inactive-border: transparent;
+
+  --hub-notification: #EF4444;
+}
+
+/* 스크롤바 숨김 */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 크로스 피처 모달 슬라이드업 애니메이션 */
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+/* 페이드 인 애니메이션 */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
 }
