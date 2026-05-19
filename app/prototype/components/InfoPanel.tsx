@@ -11,6 +11,8 @@ const SCREEN_LABELS: Record<ScreenId, string> = {
   'interstitial': '인터스티셜',
   'bridge-page': '브릿지 페이지 (랜딩)',
   'premium-ua': 'Premium UA (웹뷰)',
+  'daily-reward': '오늘의 선물 상자',
+  'lucky-draw': '행운뽑기',
 };
 
 export function InfoPanel({
@@ -18,20 +20,35 @@ export function InfoPanel({
   activeSegment,
   userState,
   themeMode,
-  showNavBar,
   currentScreen,
 }: {
   sections: SectionConfig[];
   activeSegment: UserSegment | null;
   userState: UserState;
   themeMode: ThemeMode;
-  showNavBar: boolean;
   currentScreen: ScreenId;
 }) {
   const enabledCount = sections.filter((s) => s.enabled).length;
 
   return (
     <div className="space-y-4">
+      {/* 카피머신 바로가기 CTA */}
+      <a
+        href="/"
+        className="block bg-gradient-to-r from-[#f55b4f] to-[#ff7b6b] rounded-2xl p-4 text-white hover:shadow-lg hover:scale-[1.02] transition-all group"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[10px] text-white/70 font-medium mb-0.5">TOOL</p>
+            <p className="text-[13px] font-bold">광고 카피 머신</p>
+            <p className="text-[10px] text-white/80 mt-0.5">AI로 카피 생성하기</p>
+          </div>
+          <span className="text-xl group-hover:translate-x-1 transition-transform">
+            &#x270F;&#xFE0F;
+          </span>
+        </div>
+      </a>
+
       {/* 현재 설정 요약 */}
       <div className="bg-white rounded-2xl p-4">
         <h3 className="text-[13px] font-bold text-gray-800 mb-3">현재 설정</h3>
@@ -67,7 +84,6 @@ export function InfoPanel({
             <p className="text-[9px] text-gray-400 mb-0.5">테마</p>
             <span className="text-[11px] text-gray-700">
               {themeMode === 'dark' ? '🌙 다크' : '☀️ 라이트'}
-              {showNavBar ? ' + 네비바' : ''}
             </span>
           </div>
         </div>

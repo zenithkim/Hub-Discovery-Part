@@ -49,6 +49,7 @@ const SECTION_SCREEN_MAP: Partial<Record<SectionId, ScreenId>> = {
   'hub-promotion':       'interstitial',      // 허브 프로모션 → 인터스티셜
   'product':             'shopping-detail',   // 상품별 → 쇼핑 상세
   'multi-mission':       'premium-ua',        // 멀티미션 → 프리미엄 UA
+  // promo-banner: 배너별 동적 매핑 (screenOverride로 처리)
   'banner-promotion':    'bridge-page',       // 배너 프로모션 → 브릿지 페이지
   'network-banner':      'naver-ad-detail',   // 네트워크 배너 → 네이버 광고 상세
 };
@@ -57,10 +58,16 @@ function SectionContent({
   id,
   onFeatureClick,
   onToast,
+  bannerIndex,
+  onBannerAdvance,
+  onBannerAutoAdvance,
 }: {
   id: SectionId;
   onFeatureClick?: (f: string) => void;
   onToast?: () => void;
+  bannerIndex?: number;
+  onBannerAdvance?: () => void;
+  onBannerAutoAdvance?: () => void;
 }) {
   switch (id) {
     case 'service-notice':      return <ServiceNoticeSection />;
@@ -76,7 +83,7 @@ function SectionContent({
     case 'network-banner':      return <NetworkAdBanner />;
     case 'page-total-reward':   return <PageTotalRewardSection />;
     case 'earning-history':     return <EarningHistorySection />;
-    case 'promo-banner':        return <PromoBannerSection onToast={onToast} />;
+    case 'promo-banner':        return <PromoBannerSection onToast={onToast} bannerIndex={bannerIndex} onBannerAdvance={onBannerAdvance} onBannerAutoAdvance={onBannerAutoAdvance} />;
     case 'recommended-cpa':     return <RecommendedCPASection />;
     case 'cpc-rolling':         return <CPCRollingBannerSection />;
     default:                    return null;
@@ -90,10 +97,12 @@ function SortableSection({
   config,
   children,
   onNavigate,
+  screenOverride,
 }: {
   config: SectionConfig;
   children: React.ReactNode;
   onNavigate?: (screen: ScreenId) => void;
+  screenOverride?: ScreenId;
 }) {
   const {
     attributes,
@@ -114,7 +123,7 @@ function SortableSection({
 
   if (!config.enabled) return null;
 
-  const targetScreen = SECTION_SCREEN_MAP[config.id];
+  const targetScreen = screenOverride ?? SECTION_SCREEN_MAP[config.id];
 
   return (
     <div ref={setNodeRef} style={style} {...attributes} className="relative group">
@@ -150,6 +159,10 @@ export function BenefitHubScreen({
   onSectionReorder,
   onCrossModalClose,
   onNavigate,
+  promoBannerIndex,
+  promoBannerScreen,
+  onPromoBannerAdvance,
+  onPromoBannerAutoAdvance,
 }: {
   sections: SectionConfig[];
   userState: UserState;
@@ -158,6 +171,10 @@ export function BenefitHubScreen({
   onSectionReorder: (sections: SectionConfig[]) => void;
   onCrossModalClose: () => void;
   onNavigate?: (screen: ScreenId) => void;
+  promoBannerIndex?: number;
+  promoBannerScreen?: ScreenId;
+  onPromoBannerAdvance?: () => void;
+  onPromoBannerAutoAdvance?: () => void;
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
@@ -170,7 +187,7 @@ export function BenefitHubScreen({
   const handleToast = useCallback(() => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setShowToast(true);
-    toastTimerRef.current = setTimeout(() => setShowToast(false), 5000);
+    toastTimerRef.current = setTimeout(() => setShowToast(false), 1500);
   }, []);
 
   useEffect(() => {
@@ -223,8 +240,8 @@ export function BenefitHubScreen({
         <SortableContext items={enabledSections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
           <div className="flex-1 overflow-y-auto pb-4">
             {enabledSections.map((section) => (
-              <SortableSection key={section.id} config={section} onNavigate={onNavigate}>
-                <SectionContent id={section.id} onToast={handleToast} />
+              <SortableSection key={section.id} config={section} onNavigate={onNavigate} screenOverride={section.id === 'promo-banner' ? promoBannerScreen : undefined}>
+                <SectionContent id={section.id} onToast={handleToast} bannerIndex={promoBannerIndex} onBannerAdvance={onPromoBannerAdvance} onBannerAutoAdvance={onPromoBannerAutoAdvance} />
               </SortableSection>
             ))}
             <div className="h-20" /> {/* 플로팅 CTA 공간 */}

@@ -1,36 +1,34 @@
 'use client';
-import { SectionConfig, UserSegment, UserState, ThemeMode, CrossFeatureModalData } from '../types';
-import { SEGMENT_META, USER_STATE_LABELS, FLOATING_CTA_COPY, CROSS_MODAL_EXAMPLES, THEME_COLOR_PRESETS } from '../mockData';
+import { SectionConfig, UserSegment, UserState, ThemeMode, HubTemplate } from '../types';
+import { SEGMENT_META, USER_STATE_LABELS, FLOATING_CTA_COPY, THEME_COLOR_PRESETS, TEMPLATE_PRESETS } from '../mockData';
 
 export function ControlPanel({
   sections,
   activeSegment,
+  activeTemplate,
   userState,
   themeMode,
-  showNavBar,
   primaryColor,
   onSegmentSelect,
+  onTemplateSelect,
   onSectionToggle,
   onSectionMove,
   onUserStateChange,
-  onCrossModalTrigger,
   onThemeModeChange,
-  onNavBarToggle,
   onPrimaryColorChange,
 }: {
   sections: SectionConfig[];
   activeSegment: UserSegment | null;
+  activeTemplate: HubTemplate | null;
   userState: UserState;
   themeMode: ThemeMode;
-  showNavBar: boolean;
   primaryColor: string;
   onSegmentSelect: (segment: UserSegment) => void;
+  onTemplateSelect: (template: HubTemplate) => void;
   onSectionToggle: (id: string) => void;
   onSectionMove: (index: number, direction: 'up' | 'down') => void;
   onUserStateChange: (state: UserState) => void;
-  onCrossModalTrigger: (data: CrossFeatureModalData) => void;
   onThemeModeChange: (mode: ThemeMode) => void;
-  onNavBarToggle: () => void;
   onPrimaryColorChange: (color: string) => void;
 }) {
   const segments: UserSegment[] = ['루틴형', '탐색형', '보상수집형', '신규'];
@@ -66,26 +64,6 @@ export function ControlPanel({
           </button>
         </div>
 
-        {/* 네비게이션바 토글 */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm">🧭</span>
-            <span className="text-[11px] text-gray-600">네비게이션 바</span>
-          </div>
-          <button
-            onClick={onNavBarToggle}
-            className={`relative w-9 h-5 rounded-full transition-colors ${
-              showNavBar ? 'bg-[#f55b4f]' : 'bg-gray-200'
-            }`}
-          >
-            <div
-              className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                showNavBar ? 'translate-x-4' : 'translate-x-0.5'
-              }`}
-            />
-          </button>
-        </div>
-
         {/* Primary 컬러 선택 */}
         <div>
           <p className="text-[9px] text-gray-400 mb-1.5">퍼블리셔 테마 컬러</p>
@@ -103,6 +81,67 @@ export function ControlPanel({
             ))}
           </div>
         </div>
+      </div>
+
+      {/* 허브 템플릿 선택 */}
+      <div className="bg-white rounded-2xl p-4">
+        <h3 className="text-[13px] font-bold text-gray-800 mb-3">허브 템플릿</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {(Object.keys(TEMPLATE_PRESETS) as HubTemplate[]).map((tmpl) => {
+            const active = activeTemplate === tmpl;
+            const preset = TEMPLATE_PRESETS[tmpl];
+            const isNew = tmpl === 'New';
+            return (
+              <button
+                key={tmpl}
+                onClick={() => onTemplateSelect(tmpl)}
+                className={`text-left p-3 rounded-xl border-2 transition-all ${
+                  active
+                    ? isNew
+                      ? 'border-violet-500 bg-violet-50'
+                      : 'border-gray-800 bg-gray-50'
+                    : 'border-gray-100 hover:border-gray-200 bg-white'
+                }`}
+              >
+                <div className="flex items-center gap-1.5 mb-1">
+                  <span className="text-base">{isNew ? '✨' : '📋'}</span>
+                  <span className={`text-[12px] font-bold ${
+                    active ? (isNew ? 'text-violet-600' : 'text-gray-800') : 'text-gray-700'
+                  }`}>
+                    {tmpl}
+                  </span>
+                  {isNew && (
+                    <span className="text-[8px] bg-violet-100 text-violet-600 px-1.5 py-0.5 rounded-full font-bold">
+                      v2
+                    </span>
+                  )}
+                </div>
+                <p className="text-[9px] text-gray-400 leading-snug">{preset.desc}</p>
+                {active && (
+                  <div className="mt-2 space-y-0.5">
+                    {preset.order.slice(0, 3).map((id, i) => {
+                      const sec = sections.find((s) => s.id === id);
+                      return sec ? (
+                        <p key={id} className="text-[9px] text-gray-500">
+                          <span className="text-gray-300 font-mono mr-1">{i + 1}</span>
+                          {sec.icon} {sec.label}
+                        </p>
+                      ) : null;
+                    })}
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {activeTemplate && (
+          <div className="mt-2 flex items-center gap-1.5">
+            <span className={`w-1.5 h-1.5 rounded-full ${activeTemplate === 'New' ? 'bg-violet-500' : 'bg-gray-800'}`} />
+            <span className={`text-[10px] font-medium ${activeTemplate === 'New' ? 'text-violet-600' : 'text-gray-700'}`}>
+              {activeTemplate} 템플릿 적용됨
+            </span>
+          </div>
+        )}
       </div>
 
       {/* 세그먼트 선택 */}
@@ -239,27 +278,6 @@ export function ControlPanel({
         </div>
       </div>
 
-      {/* 크로스 피처 모달 */}
-      <div className="bg-white rounded-2xl p-4">
-        <h3 className="text-[13px] font-bold text-gray-800 mb-1">크로스 피처 모달</h3>
-        <p className="text-[9px] text-gray-400 mb-3">A/B 테스트 결과: 피처 교차 참여율 +27.9%p</p>
-        <div className="space-y-1.5">
-          {CROSS_MODAL_EXAMPLES.map((example, i) => (
-            <button
-              key={i}
-              onClick={() => onCrossModalTrigger(example)}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-left transition-colors"
-            >
-              <span className="text-[11px]">
-                {example.completedFeature} → {example.nextFeature}
-              </span>
-              <span className="flex-1" />
-              <span className="text-[9px] text-[#f55b4f] font-medium">{example.rewardPreview}</span>
-              <span className="text-gray-400 text-xs">▶</span>
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

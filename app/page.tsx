@@ -488,8 +488,16 @@ export default function Home() {
 
       {/* 헤더 */}
       <header className="bg-white border-b border-gray-100 px-6 py-3 sticky top-0 z-10">
-        <div className="max-w-[935px] mx-auto flex items-center gap-3">
+        <div className="max-w-[935px] mx-auto flex items-center justify-between">
           <span className="text-base font-semibold text-gray-900">광고 카피 라이팅 머신</span>
+          <a
+            href="/prototype"
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-violet-50 text-violet-700 rounded-full text-xs font-medium hover:bg-violet-100 transition-colors"
+          >
+            <span className="w-4 h-4 bg-violet-200 rounded flex items-center justify-center text-[9px] font-bold text-violet-700">B</span>
+            개인화 테스트
+            <span className="text-violet-400">&rarr;</span>
+          </a>
         </div>
       </header>
 

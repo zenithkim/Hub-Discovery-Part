@@ -1,4 +1,4 @@
-import { SectionConfig, SectionId, UserSegment, UserState, CrossFeatureModalData } from './types';
+import { SectionConfig, SectionId, UserSegment, UserState, CrossFeatureModalData, HubTemplate } from './types';
 
 export const DEFAULT_SECTIONS: SectionConfig[] = [
   // Figma 이미지 기반 섹션 (활성)
@@ -21,6 +21,28 @@ export const DEFAULT_SECTIONS: SectionConfig[] = [
   { id: 'page-total-reward',   label: '페이지 토탈 리워드', icon: '💰', enabled: false, description: '이 페이지 총 적립 가능 포인트', sectionType: '페이지 토털 리워드' },
   { id: 'earning-history',     label: '적립 내역',          icon: '📊', enabled: false, description: '최근 포인트 적립 히스토리', sectionType: '적립 내역' },
 ];
+
+export const TEMPLATE_PRESETS: Record<HubTemplate, { desc: string; order: SectionId[]; hiddenSections?: SectionId[] }> = {
+  '기존': {
+    desc: '현재 운영 중인 기본 섹션 배치',
+    order: [
+      'service-notice', 'icon-promotion', 'buzz-booster', 'cpc-instant',
+      'user-profile-banner', 'all-ads', 'promo-banner', 'recommended-cpa', 'cpc-rolling',
+      'hub-promotion', 'product', 'multi-mission', 'banner-promotion',
+      'network-banner', 'page-total-reward', 'earning-history',
+    ],
+  },
+  'New': {
+    desc: '프로모션 배너 → CPC 롤링 → 추천 CPA 우선 배치',
+    order: [
+      'promo-banner', 'cpc-rolling', 'recommended-cpa',
+      'cpc-instant', 'user-profile-banner', 'all-ads',
+      'hub-promotion', 'product', 'multi-mission', 'banner-promotion',
+      'network-banner', 'page-total-reward', 'earning-history',
+    ],
+    hiddenSections: ['service-notice', 'icon-promotion', 'buzz-booster'] as SectionId[],
+  },
+};
 
 export const SEGMENT_PRESETS: Record<UserSegment, SectionId[]> = {
   '루틴형': [

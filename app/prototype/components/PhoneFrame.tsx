@@ -4,13 +4,11 @@ import { ThemeMode } from '../types';
 export function PhoneFrame({
   children,
   themeMode = 'light',
-  showNavBar = true,
   primaryColor = '#f55b4f',
   showAppBar = true,
 }: {
   children: React.ReactNode;
   themeMode?: ThemeMode;
-  showNavBar?: boolean;
   primaryColor?: string;
   showAppBar?: boolean;
 }) {
@@ -46,14 +44,11 @@ export function PhoneFrame({
           />
         )}
 
-        {/* 네비게이션 탭바 (ON/OFF, 허브 화면에서만) */}
-        {showAppBar && showNavBar && <NavBar primaryColor={primaryColor} isDark={isDark} />}
-
         {/* 스크롤 본문 */}
         <div
           className="relative"
           style={{
-            height: showAppBar ? (showNavBar ? 520 : 560) : 620,
+            height: showAppBar ? 560 : 620,
             overflowY: 'auto',
             backgroundColor: showAppBar ? '#F3F4F6' : '#fff',
           }}
@@ -72,46 +67,6 @@ export function PhoneFrame({
           />
         </div>
       </div>
-    </div>
-  );
-}
-
-function NavBar({ primaryColor, isDark }: { primaryColor: string; isDark: boolean }) {
-  const tabs = [
-    { label: '홈', icon: '🏠', active: true },
-    { label: '미션', icon: '🎯', active: false },
-    { label: '쇼핑', icon: '🛍️', active: false },
-    { label: '적립내역', icon: '📊', active: false },
-  ];
-
-  return (
-    <div
-      className="flex items-center border-b"
-      style={{
-        backgroundColor: isDark ? '#111' : '#fff',
-        borderColor: isDark ? '#333' : '#e5e7eb',
-      }}
-    >
-      {tabs.map((tab) => (
-        <button
-          key={tab.label}
-          className="flex-1 flex flex-col items-center gap-0.5 py-2 relative"
-        >
-          <span className="text-[12px]">{tab.icon}</span>
-          <span
-            className="text-[9px] font-medium"
-            style={{ color: tab.active ? primaryColor : (isDark ? '#777' : '#999') }}
-          >
-            {tab.label}
-          </span>
-          {tab.active && (
-            <div
-              className="absolute bottom-0 left-1/4 right-1/4 h-[2px] rounded-full"
-              style={{ backgroundColor: primaryColor }}
-            />
-          )}
-        </button>
-      ))}
     </div>
   );
 }

@@ -36,6 +36,8 @@ export interface SectionConfig {
   sectionType?: string;   // PRD 섹션 타입명
 }
 
+export type HubTemplate = '기존' | 'New';
+
 export type UserSegment = '루틴형' | '탐색형' | '보상수집형' | '신규';
 
 export type UserState =
@@ -54,7 +56,9 @@ export type ScreenId =
   | 'buzz-booster'           // 버즈부스터 (출석체크)
   | 'interstitial'           // 인터스티셜 (모달+광고)
   | 'bridge-page'            // 브릿지 페이지 (광고 랜딩)
-  | 'premium-ua';            // Featured Premium UA (웹뷰)
+  | 'premium-ua'             // Featured Premium UA (웹뷰)
+  | 'daily-reward'           // 오늘의 선물 상자 (주간 보너스)
+  | 'lucky-draw';            // 행운뽑기 (가챠폰)
 
 export type ThemeMode = 'light' | 'dark';
 

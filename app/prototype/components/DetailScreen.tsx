@@ -29,6 +29,10 @@ export function DetailScreen({ screenId, onBack, onNavigate }: DetailScreenProps
       return <BridgePageScreen onBack={onBack} />;
     case 'premium-ua':
       return <PremiumUAScreen onBack={onBack} />;
+    case 'daily-reward':
+      return <DailyRewardScreen onBack={onBack} />;
+    case 'lucky-draw':
+      return <LuckyDrawScreen onBack={onBack} />;
     default:
       return null;
   }
@@ -607,6 +611,268 @@ function PremiumUAScreen({ onBack }: { onBack: () => void }) {
         <span style={{ fontSize: 14, color: '#A1A1AA' }}>⬆</span>
         <span style={{ fontSize: 14, color: '#A1A1AA' }}>☐</span>
         <span style={{ fontSize: 14, color: '#A1A1AA' }}>⊡</span>
+      </div>
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────────── */
+/* 9. 오늘의 선물 상자 (주간 보너스)                 */
+/* ──────────────────────────────────────────── */
+
+function DailyRewardScreen({ onBack }: { onBack: () => void }) {
+  const completedCount = 2;
+  const totalRequired = 5;
+  const bonusAds = [
+    { brand: '카카오뱅크', desc: '혜택 좋은 신용카드', sub: '잘 쓰면 현금 돌려받는', color: '#FEE500' },
+    { brand: '토스뱅크', desc: '이달의 캐시백 이벤트 TOP10', sub: '환급이벤트 조건에 맞는 카드찾기', color: '#3182F6' },
+  ];
+
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#F0F4FF' }}>
+      {/* 상단 뒤로가기 */}
+      <div style={{ padding: '12px 16px', backgroundColor: '#F0F4FF' }}>
+        <button onClick={onBack} style={{
+          background: 'none', border: 'none', cursor: 'pointer',
+          fontSize: 22, color: '#18181B', padding: 0,
+        }}>‹</button>
+      </div>
+
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        {/* 타이틀 */}
+        <div style={{ padding: '0 20px 20px' }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: '#18181B', margin: 0 }}>오늘의 선물 상자</h1>
+        </div>
+
+        {/* 선물 상자 카드 */}
+        <div style={{
+          margin: '0 16px', borderRadius: 20, backgroundColor: '#E8EEFF',
+          padding: '32px 20px', textAlign: 'center',
+        }}>
+          {/* 선물 아이콘 */}
+          <div style={{ fontSize: 72, lineHeight: 1, marginBottom: 24 }}>🎁</div>
+
+          {/* CTA 버튼 */}
+          <button style={{
+            width: '100%', maxWidth: 260, borderRadius: 14, padding: '16px 0',
+            backgroundColor: '#4B7BF5', color: '#fff',
+            fontSize: 16, fontWeight: 700, border: 'none', cursor: 'pointer',
+          }}>
+            광고보고 선물상자 열기
+          </button>
+        </div>
+
+        {/* 보너스 선물상자 프로그레스 */}
+        <div style={{
+          margin: '16px 16px 0', borderRadius: 20, backgroundColor: '#fff',
+          padding: '20px',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 16 }}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: '#18181B' }}>보너스 선물상자</span>
+            <span style={{ fontSize: 14, color: '#A1A1AA' }}>{totalRequired - completedCount}개 더 열면</span>
+          </div>
+
+          {/* 체크마크 프로그레스 */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {Array.from({ length: totalRequired }).map((_, i) => (
+              <div key={i} style={{
+                width: 44, height: 44, borderRadius: 12,
+                backgroundColor: i < completedCount ? '#E8EEFF' : '#F3F4F6',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                border: i < completedCount ? '2px solid #4B7BF5' : '2px solid #E5E7EB',
+              }}>
+                {i < completedCount ? (
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M4 9.5L7.5 13L14 5" stroke="#4B7BF5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M4 9.5L7.5 13L14 5" stroke="#D1D5DB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                )}
+              </div>
+            ))}
+            {/* 보너스 선물 아이콘 */}
+            <div style={{
+              width: 44, height: 44, borderRadius: 12,
+              backgroundColor: '#FFF7E6', border: '2px solid #FBBF24',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 20,
+            }}>🎁</div>
+          </div>
+        </div>
+
+        {/* 보너스 적립 섹션 */}
+        <div style={{ padding: '24px 16px 16px' }}>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#18181B', margin: '0 0 12px 4px' }}>보너스 적립</h2>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {bonusAds.map((ad, i) => (
+              <div key={i} style={{
+                borderRadius: 16, backgroundColor: '#fff', overflow: 'hidden',
+                display: 'flex', gap: 12, padding: 14,
+                border: '1px solid #F3F4F6',
+              }}>
+                {/* 좌: 텍스트 영역 */}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ fontSize: 11, color: '#A1A1AA', marginBottom: 4 }}>잘 쓰면 현금 돌려받는</p>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: '#18181B', lineHeight: '20px' }}>
+                    {ad.brand}<br/>{ad.desc}
+                  </p>
+                </div>
+                {/* 우: 미니 카드 프리뷰 */}
+                <div style={{
+                  width: 100, height: 80, borderRadius: 10,
+                  backgroundColor: i === 0 ? '#FFF9E6' : '#EFF6FF',
+                  flexShrink: 0, display: 'flex', flexDirection: 'column',
+                  alignItems: 'center', justifyContent: 'center', gap: 4,
+                  padding: 8,
+                }}>
+                  <span style={{ fontSize: 9, color: '#71717A', textAlign: 'center', lineHeight: '12px' }}>{ad.sub}</span>
+                  <div style={{
+                    width: '100%', height: 4, backgroundColor: '#E5E7EB', borderRadius: 2, marginTop: 4,
+                  }}>
+                    <div style={{
+                      height: '100%', width: '60%', backgroundColor: i === 0 ? '#FBBF24' : '#3B82F6', borderRadius: 2,
+                    }} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────────── */
+/* 행운뽑기 (가챠폰)                              */
+/* ──────────────────────────────────────────── */
+
+const CAPSULE_COLORS = [
+  '#EF4444', '#3B82F6', '#22C55E', '#F472B6',
+  '#F59E0B', '#8B5CF6', '#06B6D4', '#FB923C',
+  '#A3E635', '#F43F5E',
+];
+
+function LuckyDrawScreen({ onBack }: { onBack: () => void }) {
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'linear-gradient(180deg, #DBEAFE 0%, #EFF6FF 40%, #F8FAFC 100%)' }}>
+      {/* 헤더 */}
+      <div style={{ display: 'flex', alignItems: 'center', padding: '12px 16px', gap: 8 }}>
+        <button onClick={onBack} style={{
+          background: 'none', border: 'none', cursor: 'pointer',
+          fontSize: 22, color: '#18181B', padding: 0,
+        }}>‹</button>
+        <span style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 700, color: '#18181B' }}>행운뽑기</span>
+        <div style={{ width: 22 }} />
+      </div>
+
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        {/* 중간재화 모으기 배지 */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            backgroundColor: '#FEF3C7', borderRadius: 20, padding: '6px 14px',
+          }}>
+            <span style={{ fontSize: 14 }}>🟡</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#92400E' }}>{'{중간재화}'} 모으기</span>
+          </div>
+        </div>
+
+        {/* 가챠폰 머신 */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
+          <div style={{ position: 'relative', width: 220, height: 240 }}>
+            {/* 유리 돔 외곽 링 */}
+            <div style={{
+              position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)',
+              width: 200, height: 200, borderRadius: '50%',
+              border: '6px solid #93C5FD',
+              backgroundColor: '#fff',
+              overflow: 'hidden',
+            }}>
+              {/* 캡슐 볼들 */}
+              <div style={{
+                position: 'absolute', bottom: 10, left: 10, right: 10, top: 30,
+                display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'center', alignContent: 'end',
+              }}>
+                {CAPSULE_COLORS.map((color, i) => (
+                  <div key={i} style={{
+                    width: i % 3 === 0 ? 38 : 34,
+                    height: i % 3 === 0 ? 38 : 34,
+                    borderRadius: '50%',
+                    background: `radial-gradient(circle at 35% 35%, ${color}dd, ${color})`,
+                    boxShadow: `inset -3px -3px 6px rgba(0,0,0,0.15), inset 3px 3px 6px rgba(255,255,255,0.3)`,
+                    flexShrink: 0,
+                  }} />
+                ))}
+              </div>
+            </div>
+
+            {/* 머신 받침대 */}
+            <div style={{
+              position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)',
+              width: 140, height: 56, borderRadius: '8px 8px 16px 16px',
+              background: 'linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%)',
+              border: '2px solid #94A3B8',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {/* 배출구 */}
+              <div style={{
+                width: 50, height: 22, borderRadius: 6,
+                backgroundColor: '#475569',
+                border: '2px solid #334155',
+              }} />
+            </div>
+          </div>
+        </div>
+
+        {/* 티켓 카운트 */}
+        <div style={{ textAlign: 'center', marginBottom: 12 }}>
+          <span style={{ fontSize: 20 }}>🎫</span>
+          <span style={{ fontSize: 15, fontWeight: 600, color: '#3F3F46', marginLeft: 4 }}>: 0개</span>
+        </div>
+
+        {/* 최근 당첨 알림 */}
+        <div style={{ textAlign: 'center', marginBottom: 20 }}>
+          <span style={{ fontSize: 12, color: '#71717A' }}>
+            🐯 *** <strong style={{ color: '#2563EB' }}>100P 당첨</strong> 3시간 전
+          </span>
+        </div>
+
+        {/* CTA 버튼 */}
+        <div style={{ padding: '0 24px', marginBottom: 24 }}>
+          <button style={{
+            width: '100%', padding: '16px 0', borderRadius: 14,
+            backgroundColor: '#3B82F6', color: '#fff',
+            fontSize: 16, fontWeight: 700, border: 'none', cursor: 'pointer',
+          }}>
+            행운 리워드 뽑기
+          </button>
+        </div>
+
+        {/* 하단 쇼핑 배너 */}
+        <div style={{
+          margin: '0 16px 16px', borderRadius: 16, overflow: 'hidden',
+          background: 'linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%)',
+          padding: '16px 20px',
+          display: 'flex', alignItems: 'center', gap: 12,
+        }}>
+          <div style={{ flex: 1 }}>
+            <p style={{ fontSize: 11, color: '#6B7280', marginBottom: 2 }}>첫 구매시 인기브랜드</p>
+            <p style={{ fontSize: 22, fontWeight: 800, color: '#18181B' }}>100<span style={{ fontSize: 14 }}>원~</span></p>
+          </div>
+          {/* 미니 상품 썸네일 */}
+          <div style={{ display: 'flex', gap: 6 }}>
+            {['#FECACA', '#BFDBFE', '#D9F99D'].map((bg, i) => (
+              <div key={i} style={{
+                width: 40, height: 40, borderRadius: 8,
+                backgroundColor: bg, border: '1px solid #E5E7EB',
+              }} />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
