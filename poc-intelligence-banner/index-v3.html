@@ -507,7 +507,7 @@
       <div class="ctrl-row" id="type-tabs"></div>
     </div>
     <div class="ctrl-section">
-      <div class="ctrl-label">Personalization Scenario</div>
+      <div class="ctrl-label">Segment × Case</div>
       <div class="ctrl-row" id="scenario-tabs"></div>
     </div>
     <div class="ctrl-section">
@@ -526,7 +526,7 @@
         label: "10초면 충분해요", labelColor: "#D94040",
         title: "선물상자 열고\n포인트 받기",
         shortTitle: "선물상자 열고 포인트 받기",
-        desc: "10초 터치로 최대 100P 적립",
+        desc: "10초만에 열고 1P 적립",
         borderColors: "#E85D5D, #F5A0A0, #FFF3B0, #F5A0A0, #E85D5D",
         image: "giftbox.png",
         gradient: "radial-gradient(ellipse at 20% 80%, rgba(255,150,150,0.18) 0%, transparent 55%), radial-gradient(ellipse at 75% 15%, rgba(255,183,183,0.14) 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, rgba(255,120,120,0.07) 0%, transparent 65%)",
@@ -535,7 +535,7 @@
       "lucky-draw": {
         label: "최대 5만원 당첨", labelColor: "#4A6EC9",
         title: "행운뽑기\n도전하기",
-        shortTitle: "행운뽑기 도전하기",
+        shortTitle: "오늘의 행운뽑기 도전하기",
         desc: "100% 당첨, 최대 5만원까지",
         borderColors: "#5B8DEF, #93B5FF, #A8E6CF, #93B5FF, #5B8DEF",
         image: "gumball.png",
@@ -546,7 +546,7 @@
         label: "오늘의 미션 도착", labelColor: "#E67E22",
         title: "미션팩\n참여하기",
         shortTitle: "미션팩 참여하기",
-        desc: "매일 참여하면 보너스 적립",
+        desc: "매일 참여하면 주간 보너스 적립",
         borderColors: "#F5A623, #FFD54F, #FFECB3, #FFD54F, #F5A623",
         image: "missionpack.png",
         gradient: "radial-gradient(ellipse at 20% 75%, rgba(255,183,77,0.16) 0%, transparent 55%), radial-gradient(ellipse at 75% 20%, rgba(255,213,79,0.12) 0%, transparent 50%)",
@@ -576,40 +576,69 @@
         label: "광고 참여하고", labelColor: "#2E7D32",
         title: "더 많은 혜택\n보기",
         shortTitle: "더 많은 혜택 보기",
-        desc: "참여할수록 포인트 UP",
+        desc: "지금 가장 핫한 혜택! 추가 보너스 챙겨볼까요?",
         borderColors: "#4CAF50, #81C784, #C8E6C9, #81C784, #4CAF50",
         image: "morereward.png",
         gradient: "radial-gradient(ellipse at 15% 70%, rgba(76,175,80,0.14) 0%, transparent 55%), radial-gradient(ellipse at 80% 25%, rgba(129,199,132,0.11) 0%, transparent 50%)",
         accentColor: "#2E7D32", chipColor: "#10B981",
       },
+      "frontier-playhub": {
+        label: "매시간 미션", labelColor: "#00838F",
+        title: "황금알 복권을\n뽑아보세요",
+        shortTitle: "황금알 복권을 뽑아보세요",
+        desc: "매시간 새 미션으로 포인트 적립",
+        borderColors: "#00BCD4, #4DD0E1, #B2EBF2, #4DD0E1, #00BCD4",
+        image: "playhub.png",
+        gradient: "radial-gradient(ellipse at 16% 75%, rgba(0,188,212,0.14) 0%, transparent 55%), radial-gradient(ellipse at 80% 24%, rgba(77,208,225,0.11) 0%, transparent 50%)",
+        accentColor: "#00838F", chipColor: "#00838F",
+      },
     };
 
-    /* ══ Personalization Scenarios (UX 워싱 + CTR 최적화 반영) ══ */
+    /* ══ Personalization Scenarios (Phase 2 세그먼트별 케이스) ══ */
     const SCENARIOS = {
-      "게임 선호 유저": {
-        vaHeadline: (b) => `<em>게임 좋아하는 분</em>을 위해 골랐어요\n— 이런 혜택은 어때요?`,
-        vcChip: "게임 선호 맞춤",
-        vcReason: (b) => `게임형 콘텐츠에 자주 참여해서 추천했어요`,
-      },
-      "첫 방문 유저": {
+      /* ── 🟡 신규 유저 ── */
+      "신규—럭키박스 미참여": {
         vaHeadline: (b) => `<em>처음이시죠?</em>\n쉬운 것부터 시작해봐요`,
-        vcChip: "첫 방문 추천",
-        vcReason: (b) => `처음 오신 분들이 가장 많이 참여하는 혜택이에요`,
+        vcReason: (b) => `처음 오신 분들이 가장 많이 시작하는 혜택이에요`,
       },
-      "3일 연속 방문": {
-        vaHeadline: (b) => `<em>3일 연속 방문 중!</em>\n오늘도 포인트 챙겨가세요`,
-        vcChip: "연속 방문 리워드",
-        vcReason: (b) => `3일 연속 방문 중이에요 — 꾸준히 하면 보너스 적립!`,
+      "신규—행운뽑기 미참여": {
+        vaHeadline: (b) => `<em>방금 받은 포인트,</em>\n더 받아볼까요?`,
+        vcReason: (b) => `럭키박스 참여자의 90%가 함께 참여해요`,
       },
-      "포인트 적립 목표": {
-        vaHeadline: (b) => `<em>목표까지 거의 다 왔어요!</em>\n조금만 더 쌓아봐요`,
-        vcChip: "목표 달성 지원",
-        vcReason: (b) => `이번 달 적립 목표 80% 달성 — 여기서 더 쌓아보세요`,
+      "신규—ASAP 광고 유도": {
+        vaHeadline: (b) => `<em>지금 가장 핫한 혜택!</em>\n추가 보너스 챙겨볼까요?`,
+        vcReason: (b) => `광고 참여로 더 많은 포인트를 쌓을 수 있어요`,
+      },
+      /* ── 🔵 기존 — 저·중관여 ── */
+      "기존—전체 미참여": {
+        vaHeadline: (b) => `<em>오늘 방문자의 80%</em>가\n참여했어요`,
+        vcReason: (b) => `오늘 방문자의 80%가 참여했어요`,
+      },
+      "기존—행운뽑기 미참여": {
+        vaHeadline: (b) => `<em>럭키박스 참여자의 90%</em>가\n도전해요`,
+        vcReason: (b) => `럭키박스 참여자의 90%가 도전해요`,
+      },
+      "기존—ASAP 광고 유도": {
+        vaHeadline: (b) => `<em>지금 가장 핫한 혜택!</em>\n추가 보너스 챙겨볼까요?`,
+        vcReason: (b) => `광고 참여로 더 많은 포인트를 쌓을 수 있어요`,
+      },
+      /* ── 🟣 기존 — 고관여 ── */
+      "고관여—미션팩 미완료": {
+        vaHeadline: (b) => `<em>오늘의 미션이</em>\n기다리고 있어요!`,
+        vcReason: (b) => `오늘의 미션이 도착했어요 — 매일 하면 추가 보너스 적립해요`,
+      },
+      "고관여—연속 방문": {
+        vaHeadline: (b) => `<em>3일 연속 방문 중!</em>\n오늘도 보너스 챙기기`,
+        vcReason: (b) => `3일 연속 방문 중이에요 — 꾸준히 하면 주간 보너스까지`,
+      },
+      "고관여—ASAP 광고 유도": {
+        vaHeadline: (b) => `<em>지금 가장 핫한 혜택!</em>\n추가 보너스 챙겨볼까요?`,
+        vcReason: (b) => `광고 참여로 더 많은 포인트를 쌓을 수 있어요`,
       },
     };
 
     let currentType = "lucky-box";
-    let currentScenario = "게임 선호 유저";
+    let currentScenario = "신규—럭키박스 미참여";
     let isCollapsed = false;
 
     /* ══ Tab 생성 ══ */
