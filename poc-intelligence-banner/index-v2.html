@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Intelligence Banner POC v2 — 개인화 피드백</title>
+  <style>
+    /* ── Reset & Base ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+      background: #e8e8e8;
+      padding: 0;
+      padding-bottom: 180px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #fff;
+      padding: 12px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .page-header h1 { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+    .variant-label {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #f0f0ff;
+      color: #4A6EC9;
+    }
+
+    /* ── Phone Frame ── */
+    .phone-frame {
+      width: 375px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 40px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+      overflow: hidden;
+      border: 8px solid #1a1a1a;
+      padding-bottom: 24px;
+    }
+    .status-bar {
+      height: 54px;
+      background: #fff;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .hub-header {
+      padding: 12px 16px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hub-header-name { font-size: 18px; font-weight: 700; color: #1a1a1a; }
+    .hub-header-sub { font-size: 12px; color: #999; }
+
+    /* ── 회전 보더 애니메이션 ── */
+    @property --ib-border-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes ib-border-spin {
+      from { --ib-border-angle: 0deg; }
+      to { --ib-border-angle: 360deg; }
+    }
+    @keyframes ib-content-fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 110, 201, 0); }
+      50% { box-shadow: 0 0 0 4px rgba(74, 110, 201, 0.08); }
+    }
+
+    /* ══════════════════════════════════════════
+       VARIANT A: 관심사 기반 개인화
+       ══════════════════════════════════════════ */
+
+    .variant-a-card {
+      margin: 8px 12px 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F8F6FF 0%, #FFF8F0 100%);
+      border: 1px solid rgba(74, 110, 201, 0.08);
+      overflow: hidden;
+      animation: slide-up 0.4s ease-out;
+    }
+
+    /* 개인화 헤드라인 */
+    .va-personalization {
+      padding: 16px 16px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .va-pin { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+    .va-headline {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.45;
+    }
+    .va-headline em {
+      font-style: normal;
+      color: #4A6EC9;
+    }
+    .va-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: rgba(0,0,0,0.04);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .va-close svg { width: 14px; height: 14px; fill: #999; }
+
+    /* 추천 아이템 카드 */
+    .va-recommendation {
+      margin: 12px 12px 12px;
+      padding: 12px 14px;
+      background: #fff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .va-recommendation:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+    .va-rec-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #f5f5f5;
+    }
+    .va-rec-info { flex: 1; min-width: 0; }
+    .va-rec-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 2px;
+    }
+    .va-rec-desc {
+      font-size: 12px;
+      color: #888;
+      line-height: 1.4;
+    }
+    .va-rec-cta {
+      flex-shrink: 0;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #4A6EC9;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ══════════════════════════════════════════
+       VARIANT B: 행동 진행률 기반
+       ══════════════════════════════════════════ */
+
+    .variant-b-card {
+      margin: 8px 12px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      animation: slide-up 0.4s ease-out;
+      position: relative;
+    }
+
+    /* 회전 보더 래퍼 */
+    .vb-border-wrapper {
+      border-radius: 16px;
+      padding: 2px;
+      background-image: conic-gradient(from var(--ib-border-angle), var(--vb-border-colors));
+      animation: ib-border-spin 7s linear infinite;
+    }
+
+    .vb-inner {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      background-image: var(--vb-blob);
+      background-color: #fff;
+    }
+
+    /* 진행률 상단 */
+    .vb-progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .vb-progress-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .vb-progress-label .emoji { font-size: 13px; }
+    .vb-progress-count {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1a1a1a;
+      letter-spacing: -0.5px;
+    }
+    .vb-progress-count span { color: #ccc; font-weight: 400; }
+
+    /* 프로그레스 바 */
+    .vb-progress-bar {
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .vb-progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 다음 추천 아이템 */
+    .vb-next-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: rgba(0,0,0,0.02);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .vb-next-item:hover { background: rgba(0,0,0,0.04); }
+    .vb-next-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      position: absolute;
+      top: -4px;
+      left: -2px;
+    }
+    .vb-next-icon-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .vb-next-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #f5f5f5;
+    }
+    .vb-next-info { flex: 1; min-width: 0; }
+    .vb-next-pretitle {
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .vb-next-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .vb-next-arrow {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      fill: #ccc;
+    }
+
+    /* 닫기 */
+    .vb-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: rgba(0,0,0,0.04);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    .vb-close svg { width: 14px; height: 14px; fill: #999; }
+
+    /* ══════════════════════════════════════════
+       VARIANT C: 하이브리드 (기존 배너 + 개인화 컨텍스트)
+       ══════════════════════════════════════════ */
+
+    .variant-c-wrapper {
+      margin: 8px 12px 0;
+      animation: slide-up 0.4s ease-out;
+    }
+
+    /* 개인화 컨텍스트 칩 */
+    .vc-context-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px 4px 8px;
+      background: #F0EDFF;
+      border-radius: 8px 8px 0 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6B5CE7;
+      margin-left: 8px;
+    }
+    .vc-context-chip .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #6B5CE7;
+      animation: pulse-glow 2s infinite;
+    }
+
+    /* 기존 배너 (회전 보더 포함) */
+    .vc-banner {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 2px;
+      background-image: conic-gradient(from var(--ib-border-angle), var(--vc-border-colors));
+      animation: ib-border-spin 7s linear infinite;
+      transition: height 500ms cubic-bezier(0.22, 1, 0.36, 1);
+      height: 142px;
+    }
+    .vc-body {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+      background-color: #fff;
+      background-image: var(--vc-blob);
+      padding: 16px 20px;
+      text-align: left;
+      animation: ib-content-fade-in 0.3s ease-out;
+    }
+    .vc-text { position: relative; z-index: 10; min-width: 0; flex: 1; }
+    .vc-label {
+      margin-bottom: 2px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .vc-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 28px;
+      white-space: pre-line;
+    }
+    .vc-image {
+      position: absolute;
+      top: calc(50% + 25px);
+      right: -20px;
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      transform: translateY(-50%);
+    }
+    .vc-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: rgba(255,255,255,0.3);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vc-close svg { width: 14px; height: 14px; fill: #666; }
+
+    /* 하단 개인화 이유 */
+    .vc-reason {
+      margin-top: 6px;
+      padding: 8px 12px;
+      background: #FAFAFA;
+      border-radius: 0 0 12px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #888;
+    }
+    .vc-reason strong { color: #555; font-weight: 600; }
+
+    /* ── Placeholder ── */
+    .placeholder-section {
+      margin: 12px;
+      padding: 16px;
+      background: #f8f8f8;
+      border-radius: 12px;
+    }
+    .placeholder-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #999;
+      margin-bottom: 8px;
+    }
+
+    /* ── Controls ── */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 14px 20px;
+      z-index: 100;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .controls h3 {
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid #444;
+      background: transparent;
+      color: #ccc;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: #1a1a1a;
+      border-color: #fff;
+      font-weight: 600;
+    }
+    .tab-btn:hover:not(.active) { border-color: #888; }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       VARIANT A: 관심사 기반 개인화 (토스 스타일)
+       ═══════════════════════════════════════════════ -->
+  <div class="phone-frame" id="frame-a">
+    <div class="status-bar">9:41</div>
+    <div class="hub-header">
+      <span class="hub-header-name">김소희</span>
+      <span class="hub-header-sub">설정</span>
+    </div>
+
+    <div class="variant-a-card" id="card-a" style="position:relative">
+      <button class="va-close" onclick="dismissCard('card-a')">
+        <svg viewBox="0 0 28 28"><path d="M20.3 7.7a1 1 0 0 0-1.4 0L14 12.6 9.1 7.7a1 1 0 0 0-1.4 1.4L12.6 14l-4.9 4.9a1 1 0 1 0 1.4 1.4L14 15.4l4.9 4.9a1 1 0 0 0 1.4-1.4L15.4 14l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>
+      </button>
+      <div class="va-personalization">
+        <span class="va-pin">📌</span>
+        <p class="va-headline" id="va-headline"></p>
+      </div>
+      <div class="va-recommendation" id="va-rec" onclick="handleClick('A')">
+        <img class="va-rec-icon" id="va-icon" src="" alt="">
+        <div class="va-rec-info">
+          <p class="va-rec-title" id="va-title"></p>
+          <p class="va-rec-desc" id="va-desc"></p>
+        </div>
+        <button class="va-rec-cta" id="va-cta">참여</button>
+      </div>
+    </div>
+
+    <div class="placeholder-section">
+      <div class="placeholder-title">진입점 영역</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <span class="variant-label">A. 관심사 기반 개인화</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       VARIANT B: 행동 진행률 기반
+       ═══════════════════════════════════════════════ -->
+  <div class="phone-frame" id="frame-b">
+    <div class="status-bar">9:41</div>
+    <div class="hub-header">
+      <span class="hub-header-name">김소희</span>
+      <span class="hub-header-sub">설정</span>
+    </div>
+
+    <div class="variant-b-card" id="card-b">
+      <div class="vb-border-wrapper" id="vb-border">
+        <div class="vb-inner" id="vb-inner">
+          <button class="vb-close" onclick="dismissCard('card-b')">
+            <svg viewBox="0 0 28 28"><path d="M20.3 7.7a1 1 0 0 0-1.4 0L14 12.6 9.1 7.7a1 1 0 0 0-1.4 1.4L12.6 14l-4.9 4.9a1 1 0 1 0 1.4 1.4L14 15.4l4.9 4.9a1 1 0 0 0 1.4-1.4L15.4 14l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>
+          </button>
+
+          <div class="vb-progress-header">
+            <div class="vb-progress-label">
+              <span class="emoji">⚡</span>
+              <span id="vb-status-text">오늘의 혜택 진행률</span>
+            </div>
+            <div class="vb-progress-count" id="vb-count">2<span>/3</span></div>
+          </div>
+
+          <div class="vb-progress-bar">
+            <div class="vb-progress-fill" id="vb-fill" style="width: 66%; background: linear-gradient(90deg, #4A6EC9, #6B5CE7)"></div>
+          </div>
+
+          <div class="vb-next-item" onclick="handleClick('B')">
+            <div class="vb-next-icon-wrap">
+              <span class="vb-next-badge" id="vb-badge" style="background:#4A6EC9">NEXT</span>
+              <img class="vb-next-icon" id="vb-icon" src="" alt="">
+            </div>
+            <div class="vb-next-info">
+              <p class="vb-next-pretitle" id="vb-pretitle" style="color: #4A6EC9">하나만 더 하면 보너스!</p>
+              <p class="vb-next-title" id="vb-title"></p>
+            </div>
+            <svg class="vb-next-arrow" viewBox="0 0 20 20"><path d="M7.5 4.5l5.5 5.5-5.5 5.5" stroke="#ccc" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="placeholder-section">
+      <div class="placeholder-title">진입점 영역</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <span class="variant-label">B. 행동 진행률 기반</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       VARIANT C: 하이브리드 (기존 배너 + 컨텍스트)
+       ═══════════════════════════════════════════════ -->
+  <div class="phone-frame" id="frame-c">
+    <div class="status-bar">9:41</div>
+    <div class="hub-header">
+      <span class="hub-header-name">김소희</span>
+      <span class="hub-header-sub">설정</span>
+    </div>
+
+    <div class="variant-c-wrapper" id="card-c">
+      <div class="vc-context-chip">
+        <span class="dot"></span>
+        <span id="vc-chip-text">김소희님 맞춤 추천</span>
+      </div>
+      <div class="vc-banner" id="vc-banner">
+        <div class="vc-body" id="vc-body">
+          <button class="vc-close" onclick="dismissCard('card-c')">
+            <svg viewBox="0 0 28 28"><path d="M20.3 7.7a1 1 0 0 0-1.4 0L14 12.6 9.1 7.7a1 1 0 0 0-1.4 1.4L12.6 14l-4.9 4.9a1 1 0 1 0 1.4 1.4L14 15.4l4.9 4.9a1 1 0 0 0 1.4-1.4L15.4 14l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>
+          </button>
+          <div class="vc-text">
+            <p class="vc-label" id="vc-label"></p>
+            <p class="vc-title" id="vc-title"></p>
+          </div>
+          <img class="vc-image" id="vc-image" src="" alt="">
+        </div>
+      </div>
+      <div class="vc-reason" id="vc-reason">
+        <span>💡</span>
+        <span id="vc-reason-text"></span>
+      </div>
+    </div>
+
+    <div class="placeholder-section">
+      <div class="placeholder-title">진입점 영역</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+        <div style="flex:1;height:56px;background:#eee;border-radius:12px"></div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <span class="variant-label">C. 하이브리드 (배너 + 컨텍스트)</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <h3>Banner Type</h3>
+    <div class="tab-row" id="tabs"></div>
+    <h3>Personalization Scenario</h3>
+    <div class="tab-row" id="scenario-tabs"></div>
+  </div>
+
+  <script>
+    /* ── 배너 데이터 ── */
+    const BANNERS = {
+      "lucky-box": {
+        label: "10초면 충분해요", labelColor: "#D94040",
+        title: "선물상자 열고\n포인트 받기",
+        shortTitle: "선물상자 열고 포인트 받기",
+        desc: "10초 터치로 최대 100P",
+        borderColors: "#E85D5D, #F5A0A0, #FFF3B0, #F5A0A0, #E85D5D",
+        image: "giftbox.png",
+        gradient: "radial-gradient(ellipse at 20% 80%, rgba(255,150,150,0.18) 0%, transparent 55%), radial-gradient(ellipse at 75% 15%, rgba(255,183,183,0.14) 0%, transparent 50%)",
+        accentColor: "#D94040",
+      },
+      "lucky-draw": {
+        label: "최대 5만원 당첨", labelColor: "#4A6EC9",
+        title: "꽝 없는 행운뽑기\n도전하기",
+        shortTitle: "꽝 없는 행운뽑기 도전",
+        desc: "100% 당첨, 최대 5만원",
+        borderColors: "#5B8DEF, #93B5FF, #A8E6CF, #93B5FF, #5B8DEF",
+        image: "gumball.png",
+        gradient: "radial-gradient(ellipse at 15% 75%, rgba(123,131,203,0.15) 0%, transparent 55%), radial-gradient(ellipse at 80% 25%, rgba(181,207,123,0.12) 0%, transparent 50%)",
+        accentColor: "#4A6EC9",
+      },
+      "mission-pack": {
+        label: "오늘의 미션 도착", labelColor: "#E67E22",
+        title: "7일 연속 참여하면\n추가 보너스까지!",
+        shortTitle: "미션팩 참여하기",
+        desc: "7일 연속 참여 시 보너스",
+        borderColors: "#F5A623, #FFD54F, #FFECB3, #FFD54F, #F5A623",
+        image: "missionpack.png",
+        gradient: "radial-gradient(ellipse at 20% 75%, rgba(255,183,77,0.16) 0%, transparent 55%), radial-gradient(ellipse at 75% 20%, rgba(255,213,79,0.12) 0%, transparent 50%)",
+        accentColor: "#E67E22",
+      },
+      "frontier-hand": {
+        label: "쉽고빠르게 5초!", labelColor: "#7B1FA2",
+        title: "손바닥 뒤집고\n포인트 받아요",
+        shortTitle: "손바닥 뒤집기",
+        desc: "5초 만에 포인트 적립",
+        borderColors: "#9C27B0, #BA68C8, #E1BEE7, #BA68C8, #9C27B0",
+        image: "handflip.png",
+        gradient: "radial-gradient(ellipse at 18% 78%, rgba(156,39,176,0.15) 0%, transparent 55%), radial-gradient(ellipse at 78% 22%, rgba(186,104,200,0.12) 0%, transparent 50%)",
+        accentColor: "#7B1FA2",
+      },
+      "frontier-321": {
+        label: "3.21초 맞추기", labelColor: "#4A6EC9",
+        title: "버튼 누르기",
+        shortTitle: "321 버튼 누르기",
+        desc: "타이밍 맞추면 추가 보상",
+        borderColors: "#4A6EC9, #93B5FF, #FFC9C9, #FF6B6B, #4A6EC9",
+        image: "button.png",
+        gradient: "radial-gradient(ellipse at 20% 80%, rgba(74,110,201,0.16) 0%, transparent 55%), radial-gradient(ellipse at 75% 20%, rgba(255,107,107,0.13) 0%, transparent 50%)",
+        accentColor: "#4A6EC9",
+      },
+    };
+
+    /* ── 개인화 시나리오 ── */
+    const SCENARIOS = {
+      "게임 좋아하는 유저": {
+        interest: "게임",
+        headline: (type) => `<em>게임에 관심 많은</em> 김소희님,\n이런 혜택은 어때요?`,
+        reason: (b) => `<strong>최근 게임형 콘텐츠</strong> 참여율이 높아서 추천했어요`,
+        chipText: "게임 관심사 기반 추천",
+        progress: { done: 2, total: 3, pct: 66 },
+        pretitle: "하나만 더 하면 보너스!",
+      },
+      "첫 방문 유저": {
+        interest: "포인트 적립",
+        headline: (type) => `처음 오신 김소희님,\n<em>쉬운 것부터</em> 시작해볼까요?`,
+        reason: (b) => `<strong>첫 방문 유저</strong>에게 가장 인기 있는 혜택이에요`,
+        chipText: "신규 유저 맞춤",
+        progress: { done: 0, total: 3, pct: 0 },
+        pretitle: "여기서 시작해보세요!",
+      },
+      "리텐션 유저": {
+        interest: "포인트",
+        headline: (type) => `<em>3일 연속 방문</em> 중인 김소희님,\n오늘도 혜택 챙겨가세요!`,
+        reason: (b) => `<strong>3일 연속 방문</strong> 중이에요 — 꾸준히 하면 보너스!`,
+        chipText: "연속 방문 리워드",
+        progress: { done: 5, total: 7, pct: 71 },
+        pretitle: "연속 7일까지 2일 남았어요!",
+      },
+    };
+
+    let currentType = "lucky-box";
+    let currentScenario = "게임 좋아하는 유저";
+
+    /* ── 탭 생성 ── */
+    const tabsEl = document.getElementById("tabs");
+    for (const type of Object.keys(BANNERS)) {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn" + (type === currentType ? " active" : "");
+      btn.textContent = type;
+      btn.onclick = () => { currentType = type; renderAll(); updateTabs(); };
+      tabsEl.appendChild(btn);
+    }
+
+    const scenarioTabsEl = document.getElementById("scenario-tabs");
+    for (const s of Object.keys(SCENARIOS)) {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn" + (s === currentScenario ? " active" : "");
+      btn.textContent = s;
+      btn.onclick = () => { currentScenario = s; renderAll(); updateTabs(); };
+      scenarioTabsEl.appendChild(btn);
+    }
+
+    function updateTabs() {
+      tabsEl.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.textContent === currentType));
+      scenarioTabsEl.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.textContent === currentScenario));
+    }
+
+    /* ── 렌더링 ── */
+    function renderAll() {
+      const b = BANNERS[currentType];
+      const s = SCENARIOS[currentScenario];
+
+      // Variant A
+      document.getElementById("va-headline").innerHTML = s.headline(currentType);
+      document.getElementById("va-icon").src = b.image;
+      document.getElementById("va-title").textContent = b.shortTitle;
+      document.getElementById("va-desc").textContent = b.desc;
+      document.getElementById("va-cta").style.background = b.accentColor;
+
+      // Variant B
+      const vbBorder = document.getElementById("vb-border");
+      const vbInner = document.getElementById("vb-inner");
+      vbBorder.style.setProperty("--vb-border-colors", b.borderColors);
+      vbInner.style.setProperty("--vb-blob", b.gradient);
+      document.getElementById("vb-icon").src = b.image;
+      document.getElementById("vb-title").textContent = b.shortTitle;
+      document.getElementById("vb-pretitle").textContent = s.pretitle;
+      document.getElementById("vb-pretitle").style.color = b.accentColor;
+      document.getElementById("vb-badge").style.background = b.accentColor;
+      document.getElementById("vb-count").innerHTML = `${s.progress.done}<span>/${s.progress.total}</span>`;
+      document.getElementById("vb-fill").style.width = s.progress.pct + "%";
+      document.getElementById("vb-fill").style.background = `linear-gradient(90deg, ${b.accentColor}, ${b.accentColor}dd)`;
+      document.getElementById("vb-status-text").textContent =
+        s.progress.done === 0 ? "오늘의 혜택 시작하기" : "오늘의 혜택 진행률";
+
+      // Variant C
+      const vcBanner = document.getElementById("vc-banner");
+      const vcBody = document.getElementById("vc-body");
+      vcBanner.style.setProperty("--vc-border-colors", b.borderColors);
+      vcBody.style.setProperty("--vc-blob", b.gradient);
+      document.getElementById("vc-label").textContent = b.label;
+      document.getElementById("vc-label").style.color = b.labelColor;
+      document.getElementById("vc-title").textContent = b.title;
+      document.getElementById("vc-image").src = b.image;
+      document.getElementById("vc-chip-text").textContent = s.chipText;
+      document.getElementById("vc-reason-text").innerHTML = s.reason(b);
+
+      // Reset dismissed cards
+      ["card-a","card-b","card-c"].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.display = "";
+        el.style.opacity = "";
+        el.style.height = "";
+      });
+    }
+
+    function dismissCard(id) {
+      const el = document.getElementById(id);
+      el.style.transition = "opacity 0.3s, height 0.3s, margin 0.3s";
+      el.style.opacity = "0";
+      el.style.height = "0";
+      el.style.overflow = "hidden";
+      el.style.marginTop = "0";
+      el.style.marginBottom = "0";
+      setTimeout(() => { el.style.display = "none"; }, 350);
+    }
+
+    function handleClick(variant) {
+      alert(`[${variant}] ${currentType} 배너 클릭! → 해당 피처로 랜딩`);
+    }
+
+    // 초기 렌더
+    renderAll();
+  </script>
+</body>
+</html>
